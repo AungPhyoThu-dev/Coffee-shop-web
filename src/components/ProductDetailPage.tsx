@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { formatPrice, getRelatedProducts, type MenuItem } from '../data/menu';
 import { navigateTo } from '../lib/navigation';
+import { CustomerReviews } from './CustomerReviews';
 import { MenuCard } from './MenuCard';
 import { MenuImage } from './MenuImage';
 
@@ -34,10 +35,17 @@ export function ProductDetailPage({ item }: ProductDetailPageProps) {
     setSelectedTemp(item.temperatures?.[0] ?? 'Hot');
   }, [item.slug, defaultSizeIndex, item.temperatures]);
 
+  useEffect(() => {
+    void fetch(`/api/products/${encodeURIComponent(item.slug)}/view`, {
+      method: 'POST',
+      credentials: 'include',
+    }).catch(() => {});
+  }, [item.slug]);
+
   const activeImage = gallery[selectedImageIdx] ?? gallery[0];
   const activePrice = item.sizes ? item.sizes[selectedSizeIdx]?.price ?? item.price : item.price;
   const categoryLabel = item.category === 'coffee' ? 'Coffee' : 'Bakery';
-  const categoryHref = `/#${item.category}`;
+  const categoryHref = `/menu?category=${encodeURIComponent(item.category)}`;
   const related = getRelatedProducts(item, 3);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -282,6 +290,14 @@ export function ProductDetailPage({ item }: ProductDetailPageProps) {
               </p>
             </div>
           </div>
+        </section>
+
+        {/* Customer Reviews Section */}
+        <section
+          aria-label="Customer reviews"
+          className="mt-16 lg:mt-20 pt-10 border-t border-line"
+        >
+          <CustomerReviews productSlug={item.slug} productName={item.name} />
         </section>
 
         {/* Related Products */}

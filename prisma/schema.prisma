@@ -8,15 +8,18 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  email     String    @unique
-  password  String?
-  image     String?
-  provider  String    @default("credentials")
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  sessions  Session[]
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String       @unique
+  password    String?
+  image       String?
+  provider    String       @default("credentials")
+  isAdmin     Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  sessions    Session[]
+  reviews     Review[]
+  reviewLikes ReviewLike[]
 }
 
 model Session {
@@ -26,4 +29,62 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model Review {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  productSlug String
+  rating      Int
+  comment     String
+  userId      String       @db.ObjectId
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes       ReviewLike[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([productSlug, createdAt])
+}
+
+model ReviewLike {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  reviewId  String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, reviewId])
+  @@index([reviewId])
+}
+
+enum ProductStatus {
+  PUBLISHED
+  DRAFT
+  INACTIVE
+}
+
+model Product {
+  id                String        @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  slug              String        @unique
+  sku               String        @unique
+  category          String
+  description       String
+  status            ProductStatus @default(DRAFT)
+  isActive          Boolean       @default(true)
+  images            String[]
+  originalPrice     Float
+  discountPrice     Float?
+  stock             Int           @default(0)
+  lowStockThreshold Int           @default(5)
+  isFeatured        Boolean       @default(false)
+  isBestSeller      Boolean       @default(false)
+  viewCount         Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([status, category])
+  @@index([isActive, status, stock])
+  @@index([isFeatured, isActive, createdAt])
+  @@index([createdAt])
 }

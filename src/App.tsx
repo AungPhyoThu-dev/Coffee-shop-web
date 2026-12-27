@@ -10,11 +10,16 @@ import {
   Phone,
   Share2,
 } from 'lucide-react';
+import { AdminProductFormPage } from './components/admin/AdminProductFormPage';
+import { AdminProductsPage } from './components/admin/AdminProductsPage';
+import { CustomerReviews } from './components/CustomerReviews';
+import { DynamicProductPage } from './components/DynamicProductPage';
 import { Header } from './components/Header';
+import { HeroGalleryCarousel } from './components/HeroGalleryCarousel';
+import { HomepageProductSections } from './components/HomepageProductSections';
 import { LoginPage } from './components/LoginPage';
-import { MenuCard } from './components/MenuCard';
 import { MenuImage } from './components/MenuImage';
-import { MenuRow } from './components/MenuRow';
+import { MenuPage } from './components/MenuPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { ProfilePage } from './components/ProfilePage';
@@ -22,10 +27,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { RegisterPage } from './components/RegisterPage';
 import {
   ABOUT_IMAGE,
-  BAKERY_MENU,
   CAFE_INFO,
-  COFFEE_MENU,
-  HERO_IMAGE,
   NAV_LINKS,
   getProductBySlug,
 } from './data/menu';
@@ -45,12 +47,6 @@ export default function App() {
       });
     }
   }, [route.type]);
-
-  const coffeeGrid = COFFEE_MENU.filter((item) => item.featuredInGrid);
-  const coffeeAdditional = COFFEE_MENU.filter((item) => !item.featuredInGrid);
-
-  const bakeryGrid = BAKERY_MENU.filter((item) => item.featuredInGrid);
-  const bakeryAdditional = BAKERY_MENU.filter((item) => !item.featuredInGrid);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -75,9 +71,44 @@ export default function App() {
       );
     }
 
+    if (route.type === 'admin-products') {
+      return (
+        <ProtectedRoute intendedPath="/admin/products" requireAdmin>
+          <AdminProductsPage />
+        </ProtectedRoute>
+      );
+    }
+
+    if (route.type === 'admin-product-new') {
+      return (
+        <ProtectedRoute intendedPath="/admin/products/new" requireAdmin>
+          <AdminProductFormPage />
+        </ProtectedRoute>
+      );
+    }
+
+    if (route.type === 'admin-product-edit') {
+      return (
+        <ProtectedRoute
+          intendedPath={`/admin/products/${encodeURIComponent(route.id)}/edit`}
+          requireAdmin
+        >
+          <AdminProductFormPage productId={route.id} />
+        </ProtectedRoute>
+      );
+    }
+
+    if (route.type === 'menu') {
+      return <MenuPage />;
+    }
+
     if (route.type === 'product') {
       const product = getProductBySlug(route.slug);
-      return product ? <ProductDetailPage item={product} /> : <NotFoundPage />;
+      return product ? (
+        <ProductDetailPage item={product} />
+      ) : (
+        <DynamicProductPage slug={route.slug} />
+      );
     }
 
     if (route.type === 'not-found') {
@@ -107,8 +138,8 @@ export default function App() {
 
               <div className="mt-8 flex flex-wrap items-center gap-6">
                 <a
-                  href="/#coffee"
-                  onClick={(e) => handleNavClick(e, '/#coffee')}
+                  href="/menu"
+                  onClick={(e) => handleNavClick(e, '/menu')}
                   className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-cream bg-coffee hover:bg-coffee-hover rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coffee"
                 >
                   <span>Explore Menu</span>
@@ -126,110 +157,13 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-7 animate-fade-in-up">
-              <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[460px] w-full overflow-hidden rounded-2xl bg-surface-beige border border-line shadow-[0_18px_40px_-24px_rgba(42,30,23,0.25)]">
-                <MenuImage
-                  src={HERO_IMAGE.src}
-                  alt={HERO_IMAGE.alt}
-                  category="cafe"
-                  label={CAFE_INFO.fullName}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              <HeroGalleryCarousel />
             </div>
           </div>
         </section>
 
-        {/* Coffee Menu Section */}
-        <section id="coffee" className="border-t border-line scroll-mt-16">
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-16 lg:py-24">
-            <div className="max-w-xl mb-12">
-              <p className="text-xs font-medium text-ink-subtle tracking-wide mb-2">
-                Espresso &amp; Cold Coffee
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-                Coffee Menu
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
-                Crafted daily with freshly ground single-origin and seasonal blend beans.
-                Select any drink to view ingredients, sizes, and tasting notes.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-              {coffeeGrid.map((item) => (
-                <MenuCard key={item.slug} item={item} />
-              ))}
-            </div>
-
-            {coffeeAdditional.length > 0 && (
-              <div className="mt-12 pt-8 border-t border-line">
-                <h3 className="text-xs font-medium text-ink-subtle tracking-wide mb-4">
-                  Also Pouring Daily
-                </h3>
-                <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-12">
-                  {coffeeAdditional.map((item) => (
-                    <MenuRow key={item.slug} item={item} />
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Bakery Menu Section */}
-        <section id="bakery" className="border-t border-line bg-surface-beige/60 scroll-mt-16">
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-16 lg:py-24">
-            <div className="max-w-xl mb-12">
-              <p className="text-xs font-medium text-ink-subtle tracking-wide mb-2">
-                From the Morning Ovens
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-ink">
-                Bakery Menu
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
-                Small-batch viennoiserie, classic cakes, and crusty sourdough loaves
-                shaped by hand each morning. Select any item for full details.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-              {bakeryGrid.map((item) => (
-                <MenuCard key={item.slug} item={item} />
-              ))}
-
-              {/* Balanced 6th editorial note card */}
-              <div className="flex flex-col justify-between bg-surface rounded-xl border border-line p-7 min-h-[260px] h-full">
-                <div>
-                  <p className="text-xs font-medium text-ink-subtle tracking-wide mb-3">
-                    Baking Schedule
-                  </p>
-                  <h3 className="font-display text-2xl font-medium text-ink leading-snug text-balance">
-                    Warm from the oven twice each day.
-                  </h3>
-                  <p className="mt-3 text-sm text-ink-muted leading-relaxed">
-                    {CAFE_INFO.bakingNote}
-                  </p>
-                </div>
-                <p className="mt-8 pt-4 border-t border-line text-xs text-ink-subtle">
-                  Made with cultured butter, stone-milled flour, and natural levain.
-                </p>
-              </div>
-            </div>
-
-            {bakeryAdditional.length > 0 && (
-              <div className="mt-12 pt-8 border-t border-line">
-                <h3 className="text-xs font-medium text-ink-subtle tracking-wide mb-4">
-                  Additional Fresh Bakes
-                </h3>
-                <ul className="grid grid-cols-1 md:grid-cols-2 md:gap-x-12">
-                  {bakeryAdditional.map((item) => (
-                    <MenuRow key={item.slug} item={item} />
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
+        {/* Homepage Product Discovery: Most Popular -> Featured -> New Arrivals */}
+        <HomepageProductSections />
 
         {/* About Section */}
         <section id="about" className="border-t border-line scroll-mt-16">
@@ -288,6 +222,18 @@ export default function App() {
                 </dl>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Customer Reviews Section */}
+        <section id="reviews" className="border-t border-line scroll-mt-16">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12 lg:py-16">
+            <CustomerReviews
+              limit={6}
+              showProductBadge
+              showComposer={false}
+              subtitle="Recent notes shared by guests across our coffee and bakery menu."
+            />
           </div>
         </section>
 

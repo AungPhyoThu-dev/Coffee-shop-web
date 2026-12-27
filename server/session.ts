@@ -62,6 +62,7 @@ export async function findValidSessionWithUser(rawSessionId: string) {
           email: true,
           image: true,
           provider: true,
+          isAdmin: true,
           createdAt: true,
           updatedAt: true,
         },

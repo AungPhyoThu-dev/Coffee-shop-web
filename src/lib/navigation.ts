@@ -4,10 +4,14 @@ const NAV_EVENT = 'alder:navigate';
 
 export type AppRoute =
   | { type: 'home' }
+  | { type: 'menu' }
   | { type: 'product'; slug: string }
   | { type: 'login'; next?: string }
   | { type: 'register'; next?: string }
   | { type: 'profile' }
+  | { type: 'admin-products' }
+  | { type: 'admin-product-new' }
+  | { type: 'admin-product-edit'; id: string }
   | { type: 'not-found'; path: string };
 
 export function sanitizeNextPath(raw: string | null): string | undefined {
@@ -28,6 +32,10 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
     return { type: 'home' };
   }
 
+  if (normalized === '/menu') {
+    return { type: 'menu' };
+  }
+
   if (normalized === '/auth/login') {
     return { type: 'login', next };
   }
@@ -38,6 +46,19 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
 
   if (normalized === '/auth/profile') {
     return { type: 'profile' };
+  }
+
+  if (normalized === '/admin/products') {
+    return { type: 'admin-products' };
+  }
+
+  if (normalized === '/admin/products/new') {
+    return { type: 'admin-product-new' };
+  }
+
+  const adminEditMatch = normalized.match(/^\/admin\/products\/([^/]+)\/edit$/);
+  if (adminEditMatch) {
+    return { type: 'admin-product-edit', id: decodeURIComponent(adminEditMatch[1]) };
   }
 
   const menuMatch = normalized.match(/^\/menu\/([^/]+)$/);

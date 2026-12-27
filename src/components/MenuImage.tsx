@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Coffee, Croissant } from 'lucide-react';
 import type { MenuCategory } from '../data/menu';
 
 interface MenuImageProps {
-  src: string;
+  src?: string | null;
   alt: string;
   category?: MenuCategory | 'cafe';
   label?: string;
   className?: string;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'async' | 'sync' | 'auto';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function MenuImage({
@@ -16,10 +19,18 @@ export function MenuImage({
   category = 'cafe',
   label,
   className = 'w-full h-full object-cover',
+  loading = 'lazy',
+  decoding = 'async',
+  fetchPriority,
 }: MenuImageProps) {
+  const trimmedSrc = src?.trim() ?? '';
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [trimmedSrc]);
+
+  if (!trimmedSrc || failed) {
     return (
       <div
         role="img"
@@ -38,9 +49,11 @@ export function MenuImage({
 
   return (
     <img
-      src={src}
+      src={trimmedSrc}
       alt={alt}
-      loading="lazy"
+      loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

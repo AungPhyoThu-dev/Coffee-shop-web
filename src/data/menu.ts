@@ -39,10 +39,10 @@ export interface NavLinkItem {
 }
 
 export const NAV_LINKS: NavLinkItem[] = [
-  { label: 'Home', href: '/#home', sectionId: 'home' },
-  { label: 'Coffee', href: '/#coffee', sectionId: 'coffee' },
-  { label: 'Bakery', href: '/#bakery', sectionId: 'bakery' },
+  { label: 'Home', href: '/', sectionId: 'home' },
+  { label: 'Menu', href: '/menu', sectionId: 'menu' },
   { label: 'About', href: '/#about', sectionId: 'about' },
+  { label: 'Reviews', href: '/#reviews', sectionId: 'reviews' },
   { label: 'Location', href: '/#location', sectionId: 'location' },
 ];
 

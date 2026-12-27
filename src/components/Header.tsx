@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Coffee, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import { ChevronDown, Coffee, LayoutGrid, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
 import { CAFE_INFO, NAV_LINKS } from '../data/menu';
@@ -125,6 +125,17 @@ export function Header() {
                     <UserIcon className="w-4 h-4 text-ink-muted" aria-hidden="true" />
                     <span>Profile</span>
                   </a>
+                  {user?.isAdmin && (
+                    <a
+                      role="menuitem"
+                      href="/admin/products"
+                      onClick={(e) => handleLinkClick(e, '/admin/products')}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-ink hover:bg-surface-beige transition-colors"
+                    >
+                      <LayoutGrid className="w-4 h-4 text-coffee" aria-hidden="true" />
+                      <span>Manage Products</span>
+                    </a>
+                  )}
                   <button
                     role="menuitem"
                     type="button"
@@ -208,6 +219,16 @@ export function Header() {
                   <UserIcon className="w-4 h-4" aria-hidden="true" />
                   <span>Profile</span>
                 </a>
+                {user?.isAdmin && (
+                  <a
+                    href="/admin/products"
+                    onClick={(e) => handleLinkClick(e, '/admin/products')}
+                    className="flex items-center justify-center gap-2 w-full h-11 text-sm font-medium text-coffee bg-surface border border-coffee/30 rounded-lg hover:bg-surface-beige transition-colors"
+                  >
+                    <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+                    <span>Manage Products</span>
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}

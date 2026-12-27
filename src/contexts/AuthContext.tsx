@@ -13,6 +13,7 @@ export interface AuthUser {
   email: string;
   image: string | null;
   provider: string;
+  isAdmin: boolean;
   createdAt: string;
   updatedAt: string;
 }
