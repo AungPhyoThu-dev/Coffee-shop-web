@@ -1,0 +1,6 @@
+{
+  "name": "Alder Coffee & Bread",
+  "description": "A modern single-page specialty cafe menu showcasing available coffee, espresso, and daily baked bread with prices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
